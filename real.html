@@ -1,0 +1,3499 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cameroon Construction Cost Calculator - Professional Edition</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+        background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
+        min-height: 100vh;
+        color: #333;
+      }
+
+      .container {
+        max-width: 1600px;
+        margin: 0 auto;
+        padding: 20px;
+      }
+
+      .header {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        border-radius: 20px;
+        padding: 30px;
+        text-align: center;
+        margin-bottom: 30px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+      }
+
+      .header h1 {
+        color: #1e40af;
+        font-size: 2.5rem;
+        margin-bottom: 10px;
+        font-weight: 700;
+      }
+
+      .header p {
+        color: #64748b;
+        font-size: 1.2rem;
+      }
+
+      .card {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        border-radius: 20px;
+        padding: 25px;
+        margin-bottom: 20px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+      }
+
+      .card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+      }
+
+      .card h2 {
+        color: #1e40af;
+        margin-bottom: 20px;
+        font-size: 1.3rem;
+        border-bottom: 3px solid #3b82f6;
+        padding-bottom: 10px;
+      }
+
+      .form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 20px;
+      }
+
+      .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+      }
+
+      .form-group {
+        margin-bottom: 15px;
+      }
+
+      label {
+        display: block;
+        margin-bottom: 6px;
+        font-weight: 600;
+        color: #1e40af;
+        font-size: 14px;
+      }
+
+      input,
+      select,
+      textarea {
+        width: 100%;
+        padding: 12px 15px;
+        border: 2px solid #e2e8f0;
+        border-radius: 10px;
+        font-size: 16px;
+        transition: all 0.3s ease;
+        background: #fff;
+      }
+
+      input:focus,
+      select:focus,
+      textarea:focus {
+        outline: none;
+        border-color: #3b82f6;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+      }
+
+      .btn {
+        background: linear-gradient(135deg, #3b82f6, #1e40af);
+        color: white;
+        border: none;
+        padding: 12px 24px;
+        border-radius: 10px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        text-decoration: none;
+      }
+
+      .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(59, 130, 246, 0.3);
+      }
+
+      .btn-success {
+        background: linear-gradient(135deg, #10b981, #059669);
+      }
+
+      .btn-warning {
+        background: linear-gradient(135deg, #f59e0b, #d97706);
+      }
+
+      .btn-danger {
+        background: linear-gradient(135deg, #ef4444, #dc2626);
+      }
+
+      .tabs {
+        display: flex;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 15px;
+        padding: 5px;
+        margin-bottom: 20px;
+        overflow-x: auto;
+        flex-wrap: wrap;
+      }
+
+      .tab {
+        flex: 1;
+        padding: 10px 12px;
+        text-align: center;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        color: #fff;
+        font-weight: 600;
+        white-space: nowrap;
+        min-width: 120px;
+        font-size: 12px;
+      }
+
+      .tab.active {
+        background: rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(10px);
+      }
+
+      .tab-content {
+        display: none;
+      }
+
+      .tab-content.active {
+        display: block;
+      }
+
+      .results-section {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        border-radius: 20px;
+        padding: 30px;
+        margin-bottom: 30px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+      }
+
+      .results-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 20px;
+      }
+
+      .result-card {
+        background: linear-gradient(135deg, #f8fafc, #e2e8f0);
+        border-radius: 15px;
+        padding: 20px;
+        border-left: 5px solid #3b82f6;
+      }
+
+      .result-card h3 {
+        color: #1e40af;
+        margin-bottom: 15px;
+        font-size: 1.2rem;
+      }
+
+      .result-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 8px 0;
+        border-bottom: 1px solid #e2e8f0;
+      }
+
+      .result-item:last-child {
+        border-bottom: none;
+        font-weight: bold;
+        color: #10b981;
+        font-size: 1.1rem;
+      }
+
+      .currency {
+        color: #10b981;
+        font-weight: bold;
+      }
+
+      .actions {
+        text-align: center;
+        margin-top: 20px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: center;
+      }
+
+      .hidden {
+        display: none !important;
+      }
+
+      .alert {
+        padding: 15px 20px;
+        border-radius: 10px;
+        margin: 15px 0;
+        border-left: 5px solid;
+      }
+
+      .alert-info {
+        background: #eff6ff;
+        border-color: #3b82f6;
+        color: #1e40af;
+      }
+
+      .alert-success {
+        background: #f0fdf4;
+        border-color: #10b981;
+        color: #065f46;
+      }
+
+      .price-input-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+        margin-top: 15px;
+      }
+
+      .price-input-group {
+        display: flex;
+        flex-direction: column;
+        margin-bottom: 10px;
+      }
+
+      .price-input-group label {
+        font-size: 13px;
+        margin-bottom: 5px;
+      }
+
+      .price-input-group input {
+        padding: 10px;
+        font-size: 14px;
+      }
+
+      .estimate-selector {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 15px;
+        margin-bottom: 30px;
+      }
+
+      .estimate-card {
+        background: rgba(255, 255, 255, 0.9);
+        border-radius: 15px;
+        padding: 20px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border: 2px solid transparent;
+        text-align: center;
+      }
+
+      .estimate-card:hover {
+        border-color: #3b82f6;
+        transform: translateY(-2px);
+      }
+
+      .estimate-card.selected {
+        border-color: #3b82f6;
+        background: rgba(59, 130, 246, 0.1);
+      }
+
+      .estimate-icon {
+        font-size: 2rem;
+        margin-bottom: 10px;
+      }
+
+      .formula-info {
+        background: #f0f9ff;
+        border: 1px solid #0284c7;
+        border-radius: 8px;
+        padding: 12px;
+        margin: 10px 0;
+        font-size: 12px;
+        color: #0284c7;
+      }
+
+      @media (max-width: 768px) {
+        .form-row {
+          grid-template-columns: 1fr;
+        }
+
+        .header h1 {
+          font-size: 2rem;
+        }
+
+        .tabs {
+          flex-direction: column;
+        }
+
+        .actions {
+          flex-direction: column;
+          align-items: stretch;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <!-- Header -->
+      <div class="header">
+        <h1>Cameroon Construction Cost Calculator</h1>
+        <p>
+          Professional Building Estimation Tool - Updated with Official Cameroon
+          Building Standards
+        </p>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <div class="tabs">
+        <div class="tab active" onclick="switchTab(event, 'estimate-selector')">
+          Choose Estimate
+        </div>
+        <div class="tab" onclick="switchTab(event, 'plastering')">
+          Plastering
+        </div>
+        <div class="tab" onclick="switchTab(event, 'concreting')">
+          Concreting
+        </div>
+        <div class="tab" onclick="switchTab(event, 'block-laying')">
+          Block Laying
+        </div>
+        <div class="tab" onclick="switchTab(event, 'painting')">Painting</div>
+        <div class="tab" onclick="switchTab(event, 'excavation')">
+          Excavation
+        </div>
+        <div class="tab" onclick="switchTab(event, 'decking-blocks')">
+          Decking
+        </div>
+        <div class="tab" onclick="switchTab(event, 'rods')">Steel Rods</div>
+        <div class="tab" onclick="switchTab(event, 'tiles')">Tiles</div>
+        <div class="tab" onclick="switchTab(event, 'roofing-sheets')">
+          Roofing
+        </div>
+        <div class="tab" onclick="switchTab(event, 'plywood')">
+          Plywood Ceiling
+        </div>
+        <div class="tab" onclick="switchTab(event, 'electrical')">
+          Electrical
+        </div>
+        <div class="tab" onclick="switchTab(event, 'plumbing')">Plumbing</div>
+      </div>
+
+      <!-- Estimate Selector Tab -->
+      <div id="estimate-selector" class="tab-content active">
+        <div class="card">
+          <h2>Select Construction Estimate Type</h2>
+          <p style="margin-bottom: 20px">
+            Choose the type of construction estimate you want to calculate. All
+            calculations use official Cameroon building standards and include 5%
+            wastage factor.
+          </p>
+
+          <div class="estimate-selector">
+            <div class="estimate-card" onclick="selectEstimate('plastering')">
+              <div class="estimate-icon">🏗️</div>
+              <h3>Plastering Estimate</h3>
+              <p>Per m² calculation with official density factors</p>
+            </div>
+
+            <div class="estimate-card" onclick="selectEstimate('concreting')">
+              <div class="estimate-icon">🏗️</div>
+              <h3>Concreting Estimate</h3>
+              <p>M15/M20/M25 mix designs per m³</p>
+            </div>
+
+            <div class="estimate-card" onclick="selectEstimate('block-laying')">
+              <div class="estimate-icon">🧱</div>
+              <h3>Block Laying Estimate</h3>
+              <p>150mm & 225mm standard block sizes</p>
+            </div>
+
+            <div class="estimate-card" onclick="selectEstimate('painting')">
+              <div class="estimate-icon">🎨</div>
+              <h3>Painting Estimate</h3>
+              <p>Coverage per m² with primer & topcoat</p>
+            </div>
+
+            <div class="estimate-card" onclick="selectEstimate('excavation')">
+              <div class="estimate-icon">⛏️</div>
+              <h3>Excavation Estimate</h3>
+              <p>Manual & machine excavation per m³</p>
+            </div>
+
+            <div
+              class="estimate-card"
+              onclick="selectEstimate('decking-blocks')"
+            >
+              <div class="estimate-icon">🟫</div>
+              <h3>Decking Estimate</h3>
+              <p>Timber & composite decking per m²</p>
+            </div>
+
+            <div class="estimate-card" onclick="selectEstimate('rods')">
+              <div class="estimate-icon">🔩</div>
+              <h3>Steel Rods</h3>
+              <p>Reinforcement per m³ concrete</p>
+            </div>
+
+            <div class="estimate-card" onclick="selectEstimate('tiles')">
+              <div class="estimate-icon">⬜</div>
+              <h3>Tiles Estimate</h3>
+              <p>Ceramic, porcelain & stone tiles</p>
+            </div>
+
+            <div
+              class="estimate-card"
+              onclick="selectEstimate('roofing-sheets')"
+            >
+              <div class="estimate-icon">🏠</div>
+              <h3>Roofing Estimate</h3>
+              <p>Corrugated iron & aluminum sheets</p>
+            </div>
+
+            <div class="estimate-card" onclick="selectEstimate('plywood')">
+              <div class="estimate-icon">🪵</div>
+              <h3>Plywood Ceiling</h3>
+              <p>12mm & 18mm plywood with battens</p>
+            </div>
+
+            <div class="estimate-card" onclick="selectEstimate('electrical')">
+              <div class="estimate-icon">⚡</div>
+              <h3>Electrical Installation</h3>
+              <p>Cable, conduit & fixtures per m²</p>
+            </div>
+
+            <div class="estimate-card" onclick="selectEstimate('plumbing')">
+              <div class="estimate-icon">🚿</div>
+              <h3>Plumbing Work</h3>
+              <p>Supply & drainage per fixture</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Plastering Tab -->
+      <div id="plastering" class="tab-content">
+        <div class="form-grid">
+          <div class="card">
+            <h2>Plastering Project Details</h2>
+            <div class="formula-info">
+              <strong>Formula:</strong> Cement = Area × thickness(m) × 24 | Sand
+              = Area × thickness(m) × 96 | Water = Area × thickness(m) × 12
+            </div>
+            <div class="form-group">
+              <label for="plaster-project-name">Project Name</label>
+              <input
+                type="text"
+                id="plaster-project-name"
+                placeholder="e.g., Residential Building Plastering"
+              />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="plaster-location">Location in Cameroon</label>
+                <select id="plaster-location">
+                  <option value="douala">Douala (Base prices)</option>
+                  <option value="yaounde">Yaoundé (+2-5%)</option>
+                  <option value="bamenda">Bamenda/Bafoussam (+5-10%)</option>
+                  <option value="garoua">Garoua/Maroua (+10-15%)</option>
+                  <option value="remote">Remote Areas (+15-25%)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="plaster-type">Plaster Type</label>
+                <select id="plaster-type">
+                  <option value="interior-smooth">
+                    Interior Smooth Plaster
+                  </option>
+                  <option value="exterior-rough">Exterior Rough Plaster</option>
+                  <option value="waterproof">Waterproof Plaster</option>
+                  <option value="decorative">Decorative Plaster</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Wall Dimensions</h2>
+            <div class="form-group">
+              <label for="plaster-area">Total Wall Area (m²)</label>
+              <input
+                type="number"
+                id="plaster-area"
+                placeholder="Enter total area to plaster"
+                step="0.1"
+                min="1"
+              />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="plaster-thickness">Plaster Thickness (mm)</label>
+                <select id="plaster-thickness">
+                  <option value="12">12mm (Standard - 1:4 ratio)</option>
+                  <option value="15">15mm (Medium)</option>
+                  <option value="20">20mm (Thick)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="plaster-coats">Number of Coats</label>
+                <select id="plaster-coats">
+                  <option value="1">1 Coat</option>
+                  <option value="2">2 Coats (Standard)</option>
+                  <option value="3">3 Coats (Premium)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Material Prices (XAF)</h2>
+            <div class="price-input-grid">
+              <div class="price-input-group">
+                <label for="plaster-cement-price">Cement (per 50kg bag)</label>
+                <input
+                  type="number"
+                  id="plaster-cement-price"
+                  value="5250"
+                  step="100"
+                />
+              </div>
+              <div class="price-input-group">
+                <label for="plaster-sand-price">Fine Sand (per kg)</label>
+                <input
+                  type="number"
+                  id="plaster-sand-price"
+                  value="50"
+                  step="5"
+                />
+              </div>
+              <div class="price-input-group">
+                <label for="plaster-water-price">Water (per liter)</label>
+                <input
+                  type="number"
+                  id="plaster-water-price"
+                  value="10"
+                  step="1"
+                />
+              </div>
+              <div class="price-input-group">
+                <label for="plaster-labor-price">Labor (per m²)</label>
+                <input
+                  type="number"
+                  id="plaster-labor-price"
+                  value="2500"
+                  step="100"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-success" onclick="calculatePlastering()">
+            Calculate Plastering Cost
+          </button>
+        </div>
+
+        <div id="plaster-results" class="results-section hidden">
+          <h2>Plastering Estimate Results</h2>
+          <div id="plaster-results-content"></div>
+          <div class="actions">
+            <button class="btn btn-warning" onclick="generatePDF('plastering')">
+              Download PDF Report
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Concreting Tab -->
+      <div id="concreting" class="tab-content">
+        <div class="form-grid">
+          <div class="card">
+            <h2>Concreting Project Details</h2>
+            <div class="formula-info">
+              <strong>M15:</strong> 320kg cement, 0.45m³ sand, 0.90m³ aggregate,
+              144L water per m³<br />
+              <strong>M20:</strong> 403kg cement, 0.42m³ sand, 0.84m³ aggregate,
+              161L water per m³<br />
+              <strong>M25:</strong> 570kg cement, 0.36m³ sand, 0.72m³ aggregate,
+              171L water per m³
+            </div>
+            <div class="form-group">
+              <label for="concrete-project-name">Project Name</label>
+              <input
+                type="text"
+                id="concrete-project-name"
+                placeholder="e.g., Foundation Concreting"
+              />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="concrete-location">Location in Cameroon</label>
+                <select id="concrete-location">
+                  <option value="douala">Douala (Base prices)</option>
+                  <option value="yaounde">Yaoundé (+2-5%)</option>
+                  <option value="bamenda">Bamenda/Bafoussam (+5-10%)</option>
+                  <option value="garoua">Garoua/Maroua (+10-15%)</option>
+                  <option value="remote">Remote Areas (+15-25%)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="concrete-grade">Concrete Grade</label>
+                <select id="concrete-grade">
+                  <option value="m15">M15 Mix (1:2:4)</option>
+                  <option value="m20">M20 Mix (1:1.5:3)</option>
+                  <option value="m25">M25 Mix (1:1:2)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Concrete Volume</h2>
+            <div class="form-group">
+              <label for="concrete-volume">Total Volume (m³)</label>
+              <input
+                type="number"
+                id="concrete-volume"
+                placeholder="Enter concrete volume needed"
+                step="0.1"
+                min="0.1"
+              />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="concrete-type">Application Type</label>
+                <select id="concrete-type">
+                  <option value="foundation">Foundation</option>
+                  <option value="slab">Floor Slab</option>
+                  <option value="beam">Beam</option>
+                  <option value="column">Column</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="concrete-wastage">Wastage Factor (%)</label>
+                <select id="concrete-wastage">
+                  <option value="5">5% (Standard)</option>
+                  <option value="10">10% (Complex shape)</option>
+                  <option value="15">15% (Difficult conditions)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Material Prices (XAF)</h2>
+            <div class="price-input-grid">
+              <div class="price-input-group">
+                <label for="concrete-cement-price">Cement (per 50kg bag)</label>
+                <input
+                  type="number"
+                  id="concrete-cement-price"
+                  value="5250"
+                  step="100"
+                />
+              </div>
+              <div class="price-input-group">
+                <label for="concrete-sand-price">Sand (per m³)</label>
+                <input
+                  type="number"
+                  id="concrete-sand-price"
+                  value="10000"
+                  step="100"
+                />
+              </div>
+              <div class="price-input-group">
+                <label for="concrete-gravel-price">Aggregate (per m³)</label>
+                <input
+                  type="number"
+                  id="concrete-gravel-price"
+                  value="17500"
+                  step="100"
+                />
+              </div>
+              <div class="price-input-group">
+                <label for="concrete-water-price">Water (per liter)</label>
+                <input
+                  type="number"
+                  id="concrete-water-price"
+                  value="5"
+                  step="1"
+                />
+              </div>
+              <div class="price-input-group">
+                <label for="concrete-labor-price">Labor (per m³)</label>
+                <input
+                  type="number"
+                  id="concrete-labor-price"
+                  value="15000"
+                  step="500"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-success" onclick="calculateConcreting()">
+            Calculate Concreting Cost
+          </button>
+        </div>
+
+        <div id="concrete-results" class="results-section hidden">
+          <h2>Concreting Estimate Results</h2>
+          <div id="concrete-results-content"></div>
+          <div class="actions">
+            <button class="btn btn-warning" onclick="generatePDF('concreting')">
+              Download PDF Report
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Block Laying Tab -->
+      <div id="block-laying" class="tab-content">
+        <div class="form-grid">
+          <div class="card">
+            <h2>Block Laying Project Details</h2>
+            <div class="formula-info">
+              <strong>6-inch (150mm):</strong> 12.5 blocks, 0.30 cement bags,
+              0.025m³ sand per m²<br />
+              <strong>9-inch (225mm):</strong> 8.3 blocks, 0.35 cement bags,
+              0.03m³ sand per m²
+            </div>
+            <div class="form-group">
+              <label for="block-project-name">Project Name</label>
+              <input
+                type="text"
+                id="block-project-name"
+                placeholder="e.g., Wall Construction"
+              />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="block-location">Location in Cameroon</label>
+                <select id="block-location">
+                  <option value="douala">Douala (Base prices)</option>
+                  <option value="yaounde">Yaoundé (+2-5%)</option>
+                  <option value="bamenda">Bamenda/Bafoussam (+5-10%)</option>
+                  <option value="garoua">Garoua/Maroua (+10-15%)</option>
+                  <option value="remote">Remote Areas (+15-25%)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="block-size">Block Size (Cameroon Standard)</label>
+                <select id="block-size">
+                  <option value="6-inch">6-inch (150mm) Blocks</option>
+                  <option value="9-inch">9-inch (225mm) Blocks</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Wall Specifications</h2>
+            <div class="form-group">
+              <label for="block-area">Total Wall Area (m²)</label>
+              <input
+                type="number"
+                id="block-area"
+                placeholder="Enter wall area"
+                step="0.1"
+                min="1"
+              />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="block-mortar-ratio">Mortar Ratio</label>
+                <select id="block-mortar-ratio">
+                  <option value="1:6">1:6 (Standard)</option>
+                  <option value="1:4">1:4 (Strong)</option>
+                  <option value="1:8">1:8 (Lean)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="block-wastage">Material Wastage (%)</label>
+                <select id="block-wastage">
+                  <option value="5">5% (Standard)</option>
+                  <option value="10">10% (Complex layout)</option>
+                  <option value="15">15% (Difficult conditions)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Material Prices (XAF)</h2>
+            <div class="price-input-grid">
+              <div class="price-input-group">
+                <label for="block-price">Blocks (per unit)</label>
+                <input type="number" id="block-price" value="450" step="10" />
+              </div>
+              <div class="price-input-group">
+                <label for="block-cement-price">Cement (per 50kg bag)</label>
+                <input
+                  type="number"
+                  id="block-cement-price"
+                  value="5250"
+                  step="100"
+                />
+              </div>
+              <div class="price-input-group">
+                <label for="block-sand-price">Sand (per m³)</label>
+                <input
+                  type="number"
+                  id="block-sand-price"
+                  value="8000"
+                  step="100"
+                />
+              </div>
+              <div class="price-input-group">
+                <label for="block-water-price">Water (per liter)</label>
+                <input
+                  type="number"
+                  id="block-water-price"
+                  value="10"
+                  step="1"
+                />
+              </div>
+              <div class="price-input-group">
+                <label for="block-labor-price">Labor (per m²)</label>
+                <input
+                  type="number"
+                  id="block-labor-price"
+                  value="4000"
+                  step="100"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-success" onclick="calculateBlockLaying()">
+            Calculate Block Laying Cost
+          </button>
+        </div>
+
+        <div id="block-results" class="results-section hidden">
+          <h2>Block Laying Estimate Results</h2>
+          <div id="block-results-content"></div>
+          <div class="actions">
+            <button
+              class="btn btn-warning"
+              onclick="generatePDF('block-laying')"
+            >
+              Download PDF Report
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Painting Tab -->
+      <div id="painting" class="tab-content">
+        <div class="form-grid">
+          <div class="card">
+            <h2>Painting Project Details</h2>
+            <div class="formula-info">
+              <strong>Primer:</strong> 0.12-0.15L per m² |
+              <strong>Emulsion:</strong> 0.26-0.30L total |
+              <strong>Oil Paint:</strong> 0.30-0.34L total
+            </div>
+            <div class="form-group">
+              <label for="paint-project-name">Project Name</label>
+              <input
+                type="text"
+                id="paint-project-name"
+                placeholder="e.g., House Interior Painting"
+              />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="paint-location">Location in Cameroon</label>
+                <select id="paint-location">
+                  <option value="douala">Douala (Base prices)</option>
+                  <option value="yaounde">Yaoundé (+2-5%)</option>
+                  <option value="bamenda">Bamenda/Bafoussam (+5-10%)</option>
+                  <option value="garoua">Garoua/Maroua (+10-15%)</option>
+                  <option value="remote">Remote Areas (+15-25%)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="paint-type">Paint Type</label>
+                <select id="paint-type">
+                  <option value="emulsion">Emulsion Paint (Interior)</option>
+                  <option value="oil">Oil Paint</option>
+                  <option value="primer">Primer + Topcoat</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Surface Specifications</h2>
+            <div class="form-group">
+              <label for="paint-area">Total Surface Area (m²)</label>
+              <input
+                type="number"
+                id="paint-area"
+                placeholder="Enter total area to paint"
+                step="0.1"
+                min="1"
+              />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="paint-coats">Number of Coats</label>
+                <select id="paint-coats">
+                  <option value="1">1 Coat (Touch-up)</option>
+                  <option value="2">2 Coats (Standard)</option>
+                  <option value="3">3 Coats (Premium)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="paint-surface">Surface Type</label>
+                <select id="paint-surface">
+                  <option value="smooth">Smooth Surface</option>
+                  <option value="textured">Textured Surface</option>
+                  <option value="rough">Rough Surface</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Material Prices (XAF)</h2>
+            <div class="price-input-grid">
+              <div class="price-input-group">
+                <label for="paint-price">Paint (per liter)</label>
+                <input type="number" id="paint-price" value="4500" step="100" />
+              </div>
+              <div class="price-input-group">
+                <label for="paint-primer-price">Primer (per liter)</label>
+                <input
+                  type="number"
+                  id="paint-primer-price"
+                  value="3750"
+                  step="100"
+                />
+              </div>
+              <div class="price-input-group">
+                <label for="paint-brush-price">Brushes & Rollers</label>
+                <input
+                  type="number"
+                  id="paint-brush-price"
+                  value="7500"
+                  step="100"
+                />
+              </div>
+              <div class="price-input-group">
+                <label for="paint-labor-price">Labor (per m²)</label>
+                <input
+                  type="number"
+                  id="paint-labor-price"
+                  value="1500"
+                  step="100"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-success" onclick="calculatePainting()">
+            Calculate Painting Cost
+          </button>
+        </div>
+
+        <div id="paint-results" class="results-section hidden">
+          <h2>Painting Estimate Results</h2>
+          <div id="paint-results-content"></div>
+          <div class="actions">
+            <button class="btn btn-warning" onclick="generatePDF('painting')">
+              Download PDF Report
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Continue with other tabs using similar updated formulas... -->
+      <!-- Excavation Tab -->
+      <div id="excavation" class="tab-content">
+        <div class="form-grid">
+          <div class="card">
+            <h2>Excavation Project Details</h2>
+            <div class="formula-info">
+              <strong>Manual:</strong> 0.5-0.7 person-days per m³ |
+              <strong>Machine:</strong> 0.04-0.06 hours per m³
+            </div>
+            <div class="form-group">
+              <label for="excavation-project-name">Project Name</label>
+              <input
+                type="text"
+                id="excavation-project-name"
+                placeholder="e.g., Foundation Excavation"
+              />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="excavation-location">Location in Cameroon</label>
+                <select id="excavation-location">
+                  <option value="douala">Douala (Base prices)</option>
+                  <option value="yaounde">Yaoundé (+2-5%)</option>
+                  <option value="bamenda">Bamenda/Bafoussam (+5-10%)</option>
+                  <option value="garoua">Garoua/Maroua (+10-15%)</option>
+                  <option value="remote">Remote Areas (+15-25%)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="excavation-type">Excavation Type</label>
+                <select id="excavation-type">
+                  <option value="foundation">Foundation Excavation</option>
+                  <option value="septic">Septic Tank Excavation</option>
+                  <option value="drainage">Drainage Trenches</option>
+                  <option value="site-prep">Site Preparation</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Excavation Specifications</h2>
+            <div class="form-group">
+              <label for="excavation-volume">Total Volume (m³)</label>
+              <input
+                type="number"
+                id="excavation-volume"
+                placeholder="Enter excavation volume"
+                step="0.1"
+                min="0.1"
+              />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="excavation-method">Excavation Method</label>
+                <select id="excavation-method">
+                  <option value="manual">Manual Labor</option>
+                  <option value="machine">Machine (JCB)</option>
+                  <option value="mixed">Mixed Method</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="excavation-soil">Soil Type</label>
+                <select id="excavation-soil">
+                  <option value="soft">Soft Soil</option>
+                  <option value="medium">Medium Soil</option>
+                  <option value="hard">Hard Soil/Clay</option>
+                  <option value="rocky">Rocky Soil</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Cost Parameters (XAF)</h2>
+            <div class="price-input-grid">
+              <div class="price-input-group">
+                <label for="excavation-manual-price"
+                  >Manual Labor (per m³)</label
+                >
+                <input
+                  type="number"
+                  id="excavation-manual-price"
+                  value="3500"
+                  step="100"
+                />
+              </div>
+              <div class="price-input-group">
+                <label for="excavation-machine-price"
+                  >Machine Rate (per hour)</label
+                >
+                <input
+                  type="number"
+                  id="excavation-machine-price"
+                  value="25000"
+                  step="1000"
+                />
+              </div>
+              <div class="price-input-group">
+                <label for="excavation-transport-price"
+                  >Soil Transport (per m³)</label
+                >
+                <input
+                  type="number"
+                  id="excavation-transport-price"
+                  value="2500"
+                  step="100"
+                />
+              </div>
+              <div class="price-input-group">
+                <label for="excavation-tools-price">Tools & Equipment</label>
+                <input
+                  type="number"
+                  id="excavation-tools-price"
+                  value="15000"
+                  step="500"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-success" onclick="calculateExcavation()">
+            Calculate Excavation Cost
+          </button>
+        </div>
+
+        <div id="excavation-results" class="results-section hidden">
+          <h2>Excavation Estimate Results</h2>
+          <div id="excavation-results-content"></div>
+          <div class="actions">
+            <button class="btn btn-warning" onclick="generatePDF('excavation')">
+              Download PDF Report
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Decking Blocks Tab -->
+      <div id="decking-blocks" class="tab-content">
+        <div class="form-grid">
+          <div class="card">
+            <h2>Decking Project Details</h2>
+            <div class="formula-info">
+              <strong>Timber:</strong> 1.1m² boards, 2.5-3m joists, 25-30 screws
+              per m² | <strong>Composite:</strong> 1.05m² boards, 2.2m subframe,
+              20-25 clips per m²
+            </div>
+            <div class="form-group">
+              <label for="decking-project-name">Project Name</label>
+              <input
+                type="text"
+                id="decking-project-name"
+                placeholder="e.g., Floor Decking Installation"
+              />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="decking-location">Location in Cameroon</label>
+                <select id="decking-location">
+                  <option value="douala">Douala (Base prices)</option>
+                  <option value="yaounde">Yaoundé (+2-5%)</option>
+                  <option value="bamenda">Bamenda/Bafoussam (+5-10%)</option>
+                  <option value="garoua">Garoua/Maroua (+10-15%)</option>
+                  <option value="remote">Remote Areas (+15-25%)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="decking-type">Decking Type</label>
+                <select id="decking-type">
+                  <option value="timber">Timber Decking</option>
+                  <option value="composite">Composite Decking</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Area Specifications</h2>
+            <div class="form-group">
+              <label for="decking-area">Total Floor Area (m²)</label>
+              <input
+                type="number"
+                id="decking-area"
+                placeholder="Enter floor area"
+                step="0.1"
+                min="1"
+              />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="decking-span">Span Distance (m)</label>
+                <input
+                  type="number"
+                  id="decking-span"
+                  placeholder="Enter span distance"
+                  step="0.1"
+                  min="1"
+                />
+              </div>
+              <div class="form-group">
+                <label for="decking-wastage">Material Wastage (%)</label>
+                <select id="decking-wastage">
+                  <option value="5">5% (Standard)</option>
+                  <option value="10">10% (Complex layout)</option>
+                  <option value="15">15% (Difficult conditions)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Material Prices (XAF)</h2>
+            <div class="price-input-grid">
+              <div class="price-input-group">
+                <label for="decking-board-price">Decking Boards (per m²)</label>
+                <input
+                  type="number"
+                  id="decking-board-price"
+                  value="15000"
+                  step="500"
+                />
+              </div>
+              <div class="price-input-group">
+                <label for="decking-joist-price"
+                  >Joists/Subframe (per meter)</label
+                >
+                <input
+                  type="number"
+                  id="decking-joist-price"
+                  value="3500"
+                  step="100"
+                />
+              </div>
+              <div class="price-input-group">
+                <label for="decking-fixings-price"
+                  >Screws/Fixings (per unit)</label
+                >
+                <input
+                  type="number"
+                  id="decking-fixings-price"
+                  value="50"
+                  step="5"
+                />
+              </div>
+              <div class="price-input-group">
+                <label for="decking-membrane-price">Membrane (per m²)</label>
+                <input
+                  type="number"
+                  id="decking-membrane-price"
+                  value="2500"
+                  step="100"
+                />
+              </div>
+              <div class="price-input-group">
+                <label for="decking-labor-price">Labor (per m²)</label>
+                <input
+                  type="number"
+                  id="decking-labor-price"
+                  value="3500"
+                  step="100"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-success" onclick="calculateDecking()">
+            Calculate Decking Cost
+          </button>
+        </div>
+
+        <div id="decking-results" class="results-section hidden">
+          <h2>Decking Estimate Results</h2>
+          <div id="decking-results-content"></div>
+          <div class="actions">
+            <button
+              class="btn btn-warning"
+              onclick="generatePDF('decking-blocks')"
+            >
+              Download PDF Report
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Steel Rods Tab -->
+      <div id="rods" class="tab-content">
+        <div class="form-grid">
+          <div class="card">
+            <h2>Steel Rods Project Details</h2>
+            <div class="formula-info">
+              <strong>Per m³ concrete:</strong> Slabs: 80-120kg | Beams:
+              120-160kg | Columns: 160-250kg | Footings: 60-100kg | Binding
+              wire: 1.5-2kg per 100kg steel
+            </div>
+            <div class="form-group">
+              <label for="rods-project-name">Project Name</label>
+              <input
+                type="text"
+                id="rods-project-name"
+                placeholder="e.g., Foundation Reinforcement"
+              />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="rods-location">Location in Cameroon</label>
+                <select id="rods-location">
+                  <option value="douala">Douala (Base prices)</option>
+                  <option value="yaounde">Yaoundé (+2-5%)</option>
+                  <option value="bamenda">Bamenda/Bafoussam (+5-10%)</option>
+                  <option value="garoua">Garoua/Maroua (+10-15%)</option>
+                  <option value="remote">Remote Areas (+15-25%)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="rods-usage">Usage Type</label>
+                <select id="rods-usage">
+                  <option value="slabs">Slabs (80-120kg/m³)</option>
+                  <option value="beams">Beams (120-160kg/m³)</option>
+                  <option value="columns">Columns (160-250kg/m³)</option>
+                  <option value="footings">Footings (60-100kg/m³)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Steel Rod Requirements</h2>
+            <div class="form-group">
+              <label for="rods-concrete-volume">Concrete Volume (m³)</label>
+              <input
+                type="number"
+                id="rods-concrete-volume"
+                placeholder="Enter concrete volume"
+                step="0.1"
+                min="0.1"
+              />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="rods-steel-ratio">Steel Intensity</label>
+                <select id="rods-steel-ratio">
+                  <option value="low">Low (minimum)</option>
+                  <option value="medium">Medium (average)</option>
+                  <option value="high">High (maximum)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="rods-wastage">Material Wastage (%)</label>
+                <select id="rods-wastage">
+                  <option value="5">5% (Standard)</option>
+                  <option value="10">10% (Complex structure)</option>
+                  <option value="15">15% (Difficult conditions)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Steel Prices (XAF per kg)</h2>
+            <div class="price-input-grid">
+              <div class="price-input-group">
+                <label for="rods-price">Steel Rods (average price)</label>
+                <input type="number" id="rods-price" value="720" step="10" />
+              </div>
+              <div class="price-input-group">
+                <label for="rods-wire-price">Binding Wire (per kg)</label>
+                <input
+                  type="number"
+                  id="rods-wire-price"
+                  value="1200"
+                  step="50"
+                />
+              </div>
+              <div class="price-input-group">
+                <label for="rods-labor-price">Labor & Cutting (per kg)</label>
+                <input
+                  type="number"
+                  id="rods-labor-price"
+                  value="75"
+                  step="5"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-success" onclick="calculateRods()">
+            Calculate Steel Rods Cost
+          </button>
+        </div>
+
+        <div id="rods-results" class="results-section hidden">
+          <h2>Steel Rods Estimate Results</h2>
+          <div id="rods-results-content"></div>
+          <div class="actions">
+            <button class="btn btn-warning" onclick="generatePDF('rods')">
+              Download PDF Report
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tiles Tab -->
+      <div id="tiles" class="tab-content">
+        <div class="form-grid">
+          <div class="card">
+            <h2>Tiles Project Details</h2>
+            <div class="formula-info">
+              <strong>300×300mm:</strong> 11.1 pieces, 3-5kg adhesive, 0.5-1kg
+              grout per m² | <strong>600×600mm:</strong> 2.8 pieces, 4-6kg
+              adhesive, 0.3-0.5kg grout per m²
+            </div>
+            <div class="form-group">
+              <label for="tiles-project-name">Project Name</label>
+              <input
+                type="text"
+                id="tiles-project-name"
+                placeholder="e.g., Floor Tiling"
+              />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="tiles-location">Location in Cameroon</label>
+                <select id="tiles-location">
+                  <option value="douala">Douala (Base prices)</option>
+                  <option value="yaounde">Yaoundé (+2-5%)</option>
+                  <option value="bamenda">Bamenda/Bafoussam (+5-10%)</option>
+                  <option value="garoua">Garoua/Maroua (+10-15%)</option>
+                  <option value="remote">Remote Areas (+15-25%)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="tiles-size">Tile Size</label>
+                <select id="tiles-size">
+                  <option value="300x300">300×300mm Ceramic</option>
+                  <option value="600x600">600×600mm Ceramic</option>
+                  <option value="stone">Natural Stone</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Area Specifications</h2>
+            <div class="form-group">
+              <label for="tiles-area">Total Area (m²)</label>
+              <input
+                type="number"
+                id="tiles-area"
+                placeholder="Enter area to tile"
+                step="0.1"
+                min="1"
+              />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="tiles-usage">Application</label>
+                <select id="tiles-usage">
+                  <option value="floor">Floor Tiling</option>
+                  <option value="wall">Wall Tiling</option>
+                  <option value="both">Floor & Wall</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="tiles-wastage">Material Wastage (%)</label>
+                <select id="tiles-wastage">
+                  <option value="5">5% (Standard)</option>
+                  <option value="10">10% (Complex pattern)</option>
+                  <option value="15">15% (Difficult layout)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Material Prices (XAF)</h2>
+            <div class="price-input-grid">
+              <div class="price-input-group">
+                <label for="tiles-price">Tiles (per m²)</label>
+                <input type="number" id="tiles-price" value="8500" step="100" />
+              </div>
+              <div class="price-input-group">
+                <label for="tiles-adhesive-price">Tile Adhesive (per kg)</label>
+                <input
+                  type="number"
+                  id="tiles-adhesive-price"
+                  value="480"
+                  step="20"
+                />
+              </div>
+              <div class="price-input-group">
+                <label for="tiles-grout-price">Grout (per kg)</label>
+                <input
+                  type="number"
+                  id="tiles-grout-price"
+                  value="900"
+                  step="50"
+                />
+              </div>
+              <div class="price-input-group">
+                <label for="tiles-labor-price">Labor (per m²)</label>
+                <input
+                  type="number"
+                  id="tiles-labor-price"
+                  value="4500"
+                  step="100"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-success" onclick="calculateTiles()">
+            Calculate Tiles Cost
+          </button>
+        </div>
+
+        <div id="tiles-results" class="results-section hidden">
+          <h2>Tiles Estimate Results</h2>
+          <div id="tiles-results-content"></div>
+          <div class="actions">
+            <button class="btn btn-warning" onclick="generatePDF('tiles')">
+              Download PDF Report
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Roofing Sheets Tab -->
+      <div id="roofing-sheets" class="tab-content">
+        <div class="form-grid">
+          <div class="card">
+            <h2>Roofing Project Details</h2>
+            <div class="formula-info">
+              <strong>Corrugated Iron:</strong> 1.05m² sheets, 8-12 screws, 8-12
+              washers per m² | <strong>Clay Tiles:</strong> 10-15 pieces, 2
+              nails per tile, 1.2m battens per m²
+            </div>
+            <div class="form-group">
+              <label for="roofing-project-name">Project Name</label>
+              <input
+                type="text"
+                id="roofing-project-name"
+                placeholder="e.g., House Roofing"
+              />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="roofing-location">Location in Cameroon</label>
+                <select id="roofing-location">
+                  <option value="douala">Douala (Base prices)</option>
+                  <option value="yaounde">Yaoundé (+2-5%)</option>
+                  <option value="bamenda">Bamenda/Bafoussam (+5-10%)</option>
+                  <option value="garoua">Garoua/Maroua (+10-15%)</option>
+                  <option value="remote">Remote Areas (+15-25%)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="roofing-type">Roofing Type</label>
+                <select id="roofing-type">
+                  <option value="corrugated-iron">
+                    Corrugated Iron Sheets
+                  </option>
+                  <option value="aluminum">Aluminum Sheets</option>
+                  <option value="clay-tiles">Clay Tiles</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Roof Specifications</h2>
+            <div class="form-group">
+              <label for="roofing-area">Total Roof Area (m²)</label>
+              <input
+                type="number"
+                id="roofing-area"
+                placeholder="Enter roof area"
+                step="0.1"
+                min="1"
+              />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="roofing-pitch">Roof Pitch</label>
+                <select id="roofing-pitch">
+                  <option value="low">Low Pitch (15-30°)</option>
+                  <option value="medium">Medium Pitch (30-45°)</option>
+                  <option value="steep">Steep Pitch (45°+)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="roofing-wastage">Material Wastage (%)</label>
+                <select id="roofing-wastage">
+                  <option value="5">5% (Standard)</option>
+                  <option value="10">10% (Complex roof)</option>
+                  <option value="15">15% (Very complex)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Material Prices (XAF)</h2>
+            <div class="price-input-grid">
+              <div class="price-input-group">
+                <label for="roofing-sheets-price"
+                  >Roofing Material (per m²)</label
+                >
+                <input
+                  type="number"
+                  id="roofing-sheets-price"
+                  value="4500"
+                  step="100"
+                />
+              </div>
+              <div class="price-input-group">
+                <label for="roofing-fixings-price"
+                  >Screws/Nails (per unit)</label
+                >
+                <input
+                  type="number"
+                  id="roofing-fixings-price"
+                  value="120"
+                  step="10"
+                />
+              </div>
+              <div class="price-input-group">
+                <label for="roofing-ridge-price">Ridge Caps (per meter)</label>
+                <input
+                  type="number"
+                  id="roofing-ridge-price"
+                  value="2500"
+                  step="100"
+                />
+              </div>
+              <div class="price-input-group">
+                <label for="roofing-labor-price">Labor (per m²)</label>
+                <input
+                  type="number"
+                  id="roofing-labor-price"
+                  value="3500"
+                  step="100"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-success" onclick="calculateRoofing()">
+            Calculate Roofing Cost
+          </button>
+        </div>
+
+        <div id="roofing-results" class="results-section hidden">
+          <h2>Roofing Estimate Results</h2>
+          <div id="roofing-results-content"></div>
+          <div class="actions">
+            <button
+              class="btn btn-warning"
+              onclick="generatePDF('roofing-sheets')"
+            >
+              Download PDF Report
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Plywood Ceiling Tab -->
+      <div id="plywood" class="tab-content">
+        <div class="form-grid">
+          <div class="card">
+            <h2>Plywood Ceiling Project Details</h2>
+            <div class="formula-info">
+              <strong>12mm:</strong> 1.05m² plywood, 3-4m battens, 16-20 screws,
+              25-30 nails per m² | <strong>18mm:</strong> 1.02m² plywood, 2.5-3m
+              battens, 12-16 screws per m²
+            </div>
+            <div class="form-group">
+              <label for="plywood-project-name">Project Name</label>
+              <input
+                type="text"
+                id="plywood-project-name"
+                placeholder="e.g., Living Room Ceiling"
+              />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="plywood-location">Location in Cameroon</label>
+                <select id="plywood-location">
+                  <option value="douala">Douala (Base prices)</option>
+                  <option value="yaounde">Yaoundé (+2-5%)</option>
+                  <option value="bamenda">Bamenda/Bafoussam (+5-10%)</option>
+                  <option value="garoua">Garoua/Maroua (+10-15%)</option>
+                  <option value="remote">Remote Areas (+15-25%)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="plywood-thickness">Plywood Thickness</label>
+                <select id="plywood-thickness">
+                  <option value="12mm">12mm Plywood</option>
+                  <option value="18mm">18mm Plywood</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Ceiling Specifications</h2>
+            <div class="form-group">
+              <label for="plywood-area">Total Ceiling Area (m²)</label>
+              <input
+                type="number"
+                id="plywood-area"
+                placeholder="Enter ceiling area"
+                step="0.1"
+                min="1"
+              />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="plywood-height">Ceiling Height (m)</label>
+                <input
+                  type="number"
+                  id="plywood-height"
+                  placeholder="Enter height"
+                  step="0.1"
+                  min="2"
+                />
+              </div>
+              <div class="form-group">
+                <label for="plywood-wastage">Material Wastage (%)</label>
+                <select id="plywood-wastage">
+                  <option value="5">5% (Standard)</option>
+                  <option value="10">10% (Complex layout)</option>
+                  <option value="15">15% (Difficult access)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Material Prices (XAF)</h2>
+            <div class="price-input-grid">
+              <div class="price-input-group">
+                <label for="plywood-sheet-price">Plywood (per m²)</label>
+                <input
+                  type="number"
+                  id="plywood-sheet-price"
+                  value="6200"
+                  step="200"
+                />
+              </div>
+              <div class="price-input-group">
+                <label for="plywood-timber-price"
+                  >Timber Battens (per meter)</label
+                >
+                <input
+                  type="number"
+                  id="plywood-timber-price"
+                  value="850"
+                  step="50"
+                />
+              </div>
+              <div class="price-input-group">
+                <label for="plywood-screws-price">Screws (per unit)</label>
+                <input
+                  type="number"
+                  id="plywood-screws-price"
+                  value="25"
+                  step="5"
+                />
+              </div>
+              <div class="price-input-group">
+                <label for="plywood-nails-price">Nails (per unit)</label>
+                <input
+                  type="number"
+                  id="plywood-nails-price"
+                  value="15"
+                  step="2"
+                />
+              </div>
+              <div class="price-input-group">
+                <label for="plywood-labor-price">Labor (per m²)</label>
+                <input
+                  type="number"
+                  id="plywood-labor-price"
+                  value="4500"
+                  step="100"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-success" onclick="calculatePlywood()">
+            Calculate Plywood Cost
+          </button>
+        </div>
+
+        <div id="plywood-results" class="results-section hidden">
+          <h2>Plywood Ceiling Estimate Results</h2>
+          <div id="plywood-results-content"></div>
+          <div class="actions">
+            <button class="btn btn-warning" onclick="generatePDF('plywood')">
+              Download PDF Report
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Electrical Installation Tab -->
+      <div id="electrical" class="tab-content">
+        <div class="form-grid">
+          <div class="card">
+            <h2>Electrical Project Details</h2>
+            <div class="formula-info">
+              <strong>Basic wiring:</strong> 3-5m cable, 2-3m conduit, 0.5-1
+              junction box per m² | <strong>Lighting:</strong> 1 point per
+              10-15m², 15-25m cable per point
+            </div>
+            <div class="form-group">
+              <label for="electrical-project-name">Project Name</label>
+              <input
+                type="text"
+                id="electrical-project-name"
+                placeholder="e.g., House Wiring"
+              />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="electrical-location">Location in Cameroon</label>
+                <select id="electrical-location">
+                  <option value="douala">Douala (Base prices)</option>
+                  <option value="yaounde">Yaoundé (+2-5%)</option>
+                  <option value="bamenda">Bamenda/Bafoussam (+5-10%)</option>
+                  <option value="garoua">Garoua/Maroua (+10-15%)</option>
+                  <option value="remote">Remote Areas (+15-25%)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="electrical-type">Installation Type</label>
+                <select id="electrical-type">
+                  <option value="basic">Basic House Wiring</option>
+                  <option value="standard">Standard Installation</option>
+                  <option value="premium">Premium Installation</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Building Specifications</h2>
+            <div class="form-group">
+              <label for="electrical-area">Total Floor Area (m²)</label>
+              <input
+                type="number"
+                id="electrical-area"
+                placeholder="Enter floor area"
+                step="1"
+                min="1"
+              />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="electrical-rooms">Number of Rooms</label>
+                <input
+                  type="number"
+                  id="electrical-rooms"
+                  placeholder="Enter number"
+                  step="1"
+                  min="1"
+                />
+              </div>
+              <div class="form-group">
+                <label for="electrical-points">Total Power Points</label>
+                <input
+                  type="number"
+                  id="electrical-points"
+                  placeholder="Sockets + switches"
+                  step="1"
+                  min="1"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Material Prices (XAF)</h2>
+            <div class="price-input-grid">
+              <div class="price-input-group">
+                <label for="electrical-cable-price"
+                  >Electrical Cable (per meter)</label
+                >
+                <input
+                  type="number"
+                  id="electrical-cable-price"
+                  value="950"
+                  step="50"
+                />
+              </div>
+              <div class="price-input-group">
+                <label for="electrical-conduit-price"
+                  >Conduit (per meter)</label
+                >
+                <input
+                  type="number"
+                  id="electrical-conduit-price"
+                  value="450"
+                  step="25"
+                />
+              </div>
+              <div class="price-input-group">
+                <label for="electrical-socket-price"
+                  >Sockets & Switches (per unit)</label
+                >
+                <input
+                  type="number"
+                  id="electrical-socket-price"
+                  value="2500"
+                  step="100"
+                />
+              </div>
+              <div class="price-input-group">
+                <label for="electrical-junction-price"
+                  >Junction Boxes (per unit)</label
+                >
+                <input
+                  type="number"
+                  id="electrical-junction-price"
+                  value="1200"
+                  step="50"
+                />
+              </div>
+              <div class="price-input-group">
+                <label for="electrical-labor-price">Labor (per point)</label>
+                <input
+                  type="number"
+                  id="electrical-labor-price"
+                  value="3500"
+                  step="100"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-success" onclick="calculateElectrical()">
+            Calculate Electrical Cost
+          </button>
+        </div>
+
+        <div id="electrical-results" class="results-section hidden">
+          <h2>Electrical Installation Estimate Results</h2>
+          <div id="electrical-results-content"></div>
+          <div class="actions">
+            <button class="btn btn-warning" onclick="generatePDF('electrical')">
+              Download PDF Report
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Plumbing Tab -->
+      <div id="plumbing" class="tab-content">
+        <div class="form-grid">
+          <div class="card">
+            <h2>Plumbing Project Details</h2>
+            <div class="formula-info">
+              <strong>Water supply:</strong> 1.10m pipe, 0.32-0.53 fittings per
+              meter | <strong>Per bathroom:</strong> 16-26m supply pipes,
+              8.4-12.6m drainage pipes (includes 5% wastage)
+            </div>
+            <div class="form-group">
+              <label for="plumbing-project-name">Project Name</label>
+              <input
+                type="text"
+                id="plumbing-project-name"
+                placeholder="e.g., House Plumbing System"
+              />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="plumbing-location">Location in Cameroon</label>
+                <select id="plumbing-location">
+                  <option value="douala">Douala (Base prices)</option>
+                  <option value="yaounde">Yaoundé (+2-5%)</option>
+                  <option value="bamenda">Bamenda/Bafoussam (+5-10%)</option>
+                  <option value="garoua">Garoua/Maroua (+10-15%)</option>
+                  <option value="remote">Remote Areas (+15-25%)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="plumbing-type">System Type</label>
+                <select id="plumbing-type">
+                  <option value="basic">Basic Water Supply</option>
+                  <option value="standard">Standard Plumbing</option>
+                  <option value="premium">Premium Installation</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Plumbing Specifications</h2>
+            <div class="form-group">
+              <label for="plumbing-bathrooms">Number of Bathrooms</label>
+              <input
+                type="number"
+                id="plumbing-bathrooms"
+                placeholder="Enter number"
+                step="1"
+                min="1"
+              />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="plumbing-fixtures">Total Fixtures</label>
+                <input
+                  type="number"
+                  id="plumbing-fixtures"
+                  placeholder="Taps, toilets, etc."
+                  step="1"
+                  min="1"
+                />
+              </div>
+              <div class="form-group">
+                <label for="plumbing-pipe-length"
+                  >Additional Pipe Length (m)</label
+                >
+                <input
+                  type="number"
+                  id="plumbing-pipe-length"
+                  placeholder="Extra piping needed"
+                  step="1"
+                  min="0"
+                  value="0"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Material Prices (XAF)</h2>
+            <div class="price-input-grid">
+              <div class="price-input-group">
+                <label for="plumbing-pipes-price">PVC Pipes (per meter)</label>
+                <input
+                  type="number"
+                  id="plumbing-pipes-price"
+                  value="1200"
+                  step="50"
+                />
+              </div>
+              <div class="price-input-group">
+                <label for="plumbing-fittings-price"
+                  >Fittings & Joints (per unit)</label
+                >
+                <input
+                  type="number"
+                  id="plumbing-fittings-price"
+                  value="750"
+                  step="50"
+                />
+              </div>
+              <div class="price-input-group">
+                <label for="plumbing-fixtures-price">Fixtures (per unit)</label>
+                <input
+                  type="number"
+                  id="plumbing-fixtures-price"
+                  value="15000"
+                  step="500"
+                />
+              </div>
+              <div class="price-input-group">
+                <label for="plumbing-labor-price">Labor (per fixture)</label>
+                <input
+                  type="number"
+                  id="plumbing-labor-price"
+                  value="8500"
+                  step="500"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-success" onclick="calculatePlumbing()">
+            Calculate Plumbing Cost
+          </button>
+        </div>
+
+        <div id="plumbing-results" class="results-section hidden">
+          <h2>Plumbing System Estimate Results</h2>
+          <div id="plumbing-results-content"></div>
+          <div class="actions">
+            <button class="btn btn-warning" onclick="generatePDF('plumbing')">
+              Download PDF Report
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Dark mode support
+      if (
+        window.matchMedia &&
+        window.matchMedia("(prefers-color-scheme: dark)").matches
+      ) {
+        document.documentElement.classList.add("dark");
+      }
+      window
+        .matchMedia("(prefers-color-scheme: dark)")
+        .addEventListener("change", (event) => {
+          if (event.matches) {
+            document.documentElement.classList.add("dark");
+          } else {
+            document.documentElement.classList.remove("dark");
+          }
+        });
+
+      // Current results storage for PDF generation
+      let currentResults = {};
+
+      // Switch between tabs
+      function switchTab(event, tabName) {
+        const tabs = document.querySelectorAll(".tab");
+        const contents = document.querySelectorAll(".tab-content");
+
+        tabs.forEach((tab) => tab.classList.remove("active"));
+        contents.forEach((content) => content.classList.remove("active"));
+
+        event.target.classList.add("active");
+        document.getElementById(tabName).classList.add("active");
+      }
+
+      // Select estimate type from main selector
+      function selectEstimate(estimateType) {
+        const cards = document.querySelectorAll(".estimate-card");
+        cards.forEach((card) => card.classList.remove("selected"));
+
+        event.target.closest(".estimate-card").classList.add("selected");
+
+        setTimeout(() => {
+          const tabs = document.querySelectorAll(".tab");
+          const contents = document.querySelectorAll(".tab-content");
+
+          tabs.forEach((tab) => tab.classList.remove("active"));
+          contents.forEach((content) => content.classList.remove("active"));
+
+          const targetTab = Array.from(tabs).find((tab) =>
+            tab.getAttribute("onclick").includes(estimateType)
+          );
+          if (targetTab) {
+            targetTab.classList.add("active");
+            document.getElementById(estimateType).classList.add("active");
+          }
+        }, 300);
+      }
+
+      // Location factor calculation
+      function getLocationFactor(location) {
+        const factors = {
+          douala: 1.0,
+          yaounde: 1.035,
+          bamenda: 1.075,
+          garoua: 1.125,
+          remote: 1.2,
+        };
+        return factors[location] || 1.0;
+      }
+
+      // Format currency
+      function formatCurrency(amount) {
+        return new Intl.NumberFormat("fr-CM", {
+          style: "currency",
+          currency: "XAF",
+          minimumFractionDigits: 0,
+        }).format(amount);
+      }
+
+      // Calculate Plastering using new formulas
+      function calculatePlastering() {
+        const area = parseFloat(document.getElementById("plaster-area").value);
+        const thickness = parseFloat(
+          document.getElementById("plaster-thickness").value
+        );
+        const coats = parseFloat(
+          document.getElementById("plaster-coats").value
+        );
+        const location = document.getElementById("plaster-location").value;
+
+        if (!area) {
+          showAlert("Please enter the wall area to plaster");
+          return;
+        }
+
+        const locationFactor = getLocationFactor(location);
+        const thicknessM = thickness / 1000; // Convert mm to m
+
+        // Using official formulas: Area × thickness(m) × density factor
+        const cementKg = area * thicknessM * 24 * coats; // kg
+        const sandKg = area * thicknessM * 96 * coats; // kg
+        const waterL = area * thicknessM * 12 * coats; // liters
+
+        // Convert cement to bags (50kg each)
+        const cementBags = cementKg / 50;
+
+        // Include 5% wastage factor
+        const wastage = 1.05;
+        const finalCementBags = cementBags * wastage;
+        const finalSandKg = sandKg * wastage;
+        const finalWaterL = waterL * wastage;
+
+        // Prices
+        const cementPrice =
+          parseFloat(document.getElementById("plaster-cement-price").value) *
+          locationFactor;
+        const sandPrice =
+          parseFloat(document.getElementById("plaster-sand-price").value) *
+          locationFactor;
+        const waterPrice =
+          parseFloat(document.getElementById("plaster-water-price").value) *
+          locationFactor;
+        const laborPrice =
+          parseFloat(document.getElementById("plaster-labor-price").value) *
+          locationFactor;
+
+        // Cost calculations
+        const cementCost = finalCementBags * cementPrice;
+        const sandCost = finalSandKg * sandPrice;
+        const waterCost = finalWaterL * waterPrice;
+        const laborCost = area * laborPrice;
+        const materialCost = cementCost + sandCost + waterCost;
+        const totalCost = materialCost + laborCost;
+
+        currentResults.plastering = {
+          projectName:
+            document.getElementById("plaster-project-name").value ||
+            "Plastering Project",
+          location: location,
+          area: area,
+          thickness: thickness,
+          coats: coats,
+          materials: {
+            cement: {
+              quantity: Math.ceil(finalCementBags * 10) / 10,
+              unit: "bags (50kg)",
+              cost: cementCost,
+            },
+            sand: {
+              quantity: Math.ceil(finalSandKg),
+              unit: "kg",
+              cost: sandCost,
+            },
+            water: {
+              quantity: Math.ceil(finalWaterL),
+              unit: "liters",
+              cost: waterCost,
+            },
+          },
+          labor: laborCost,
+          total: totalCost,
+        };
+
+        displayResults("plaster", currentResults.plastering);
+      }
+
+      // Calculate Concreting using new formulas
+      function calculateConcreting() {
+        const volume = parseFloat(
+          document.getElementById("concrete-volume").value
+        );
+        const grade = document.getElementById("concrete-grade").value;
+        const wastage = parseFloat(
+          document.getElementById("concrete-wastage").value
+        );
+        const location = document.getElementById("concrete-location").value;
+
+        if (!volume) {
+          showAlert("Please enter the concrete volume needed");
+          return;
+        }
+
+        const locationFactor = getLocationFactor(location);
+        const actualVolume = volume * (1 + wastage / 100);
+
+        // Official mix designs per m³
+        const mixDesigns = {
+          m15: { cement: 320, sand: 0.45, aggregate: 0.9, water: 144 }, // kg, m³, m³, L
+          m20: { cement: 403, sand: 0.42, aggregate: 0.84, water: 161 },
+          m25: { cement: 570, sand: 0.36, aggregate: 0.72, water: 171 },
+        };
+
+        const design = mixDesigns[grade];
+
+        // Material calculations for actual volume
+        const cementKg = actualVolume * design.cement;
+        const sandM3 = actualVolume * design.sand;
+        const aggregateM3 = actualVolume * design.aggregate;
+        const waterL = actualVolume * design.water;
+
+        // Convert cement to bags (50kg each)
+        const cementBags = cementKg / 50;
+
+        // Prices
+        const cementPrice =
+          parseFloat(document.getElementById("concrete-cement-price").value) *
+          locationFactor;
+        const sandPrice =
+          parseFloat(document.getElementById("concrete-sand-price").value) *
+          locationFactor;
+        const aggregatePrice =
+          parseFloat(document.getElementById("concrete-gravel-price").value) *
+          locationFactor;
+        const waterPrice =
+          parseFloat(document.getElementById("concrete-water-price").value) *
+          locationFactor;
+        const laborPrice =
+          parseFloat(document.getElementById("concrete-labor-price").value) *
+          locationFactor;
+
+        // Cost calculations
+        const cementCost = cementBags * cementPrice;
+        const sandCost = sandM3 * sandPrice;
+        const aggregateCost = aggregateM3 * aggregatePrice;
+        const waterCost = waterL * waterPrice;
+        const laborCost = actualVolume * laborPrice;
+        const materialCost = cementCost + sandCost + aggregateCost + waterCost;
+        const totalCost = materialCost + laborCost;
+
+        currentResults.concreting = {
+          projectName:
+            document.getElementById("concrete-project-name").value ||
+            "Concreting Project",
+          location: location,
+          volume: volume,
+          grade: grade.toUpperCase(),
+          actualVolume: actualVolume,
+          materials: {
+            cement: {
+              quantity: Math.ceil(cementBags * 10) / 10,
+              unit: "bags (50kg)",
+              cost: cementCost,
+            },
+            sand: { quantity: sandM3.toFixed(2), unit: "m³", cost: sandCost },
+            aggregate: {
+              quantity: aggregateM3.toFixed(2),
+              unit: "m³",
+              cost: aggregateCost,
+            },
+            water: {
+              quantity: Math.ceil(waterL),
+              unit: "liters",
+              cost: waterCost,
+            },
+          },
+          labor: laborCost,
+          total: totalCost,
+        };
+
+        displayResults("concrete", currentResults.concreting);
+      }
+
+      // Calculate Block Laying using new formulas
+      function calculateBlockLaying() {
+        const area = parseFloat(document.getElementById("block-area").value);
+        const blockSize = document.getElementById("block-size").value;
+        const wastage = parseFloat(
+          document.getElementById("block-wastage").value
+        );
+        const location = document.getElementById("block-location").value;
+
+        if (!area) {
+          showAlert("Please enter the wall area");
+          return;
+        }
+
+        const locationFactor = getLocationFactor(location);
+
+        // Official formulas per m²
+        const blockSpecs = {
+          "6-inch": { blocks: 12.5, cement: 0.3, sand: 0.025, water: 7.5 }, // pieces, bags, m³, L
+          "9-inch": { blocks: 8.3, cement: 0.35, sand: 0.03, water: 8.75 },
+        };
+
+        const specs = blockSpecs[blockSize];
+
+        // Material calculations
+        const baseBlocks = area * specs.blocks;
+        const totalBlocks = Math.ceil(baseBlocks * (1 + wastage / 100));
+        const cementBags = area * specs.cement * (1 + wastage / 100);
+        const sandM3 = area * specs.sand * (1 + wastage / 100);
+        const waterL = area * specs.water * (1 + wastage / 100);
+
+        // Prices
+        const blockPrice =
+          parseFloat(document.getElementById("block-price").value) *
+          locationFactor;
+        const cementPrice =
+          parseFloat(document.getElementById("block-cement-price").value) *
+          locationFactor;
+        const sandPrice =
+          parseFloat(document.getElementById("block-sand-price").value) *
+          locationFactor;
+        const waterPrice =
+          parseFloat(document.getElementById("block-water-price").value) *
+          locationFactor;
+        const laborPrice =
+          parseFloat(document.getElementById("block-labor-price").value) *
+          locationFactor;
+
+        // Cost calculations
+        const blockCost = totalBlocks * blockPrice;
+        const cementCost = cementBags * cementPrice;
+        const sandCost = sandM3 * sandPrice;
+        const waterCost = waterL * waterPrice;
+        const laborCost = area * laborPrice;
+        const materialCost = blockCost + cementCost + sandCost + waterCost;
+        const totalCost = materialCost + laborCost;
+
+        currentResults.blockLaying = {
+          projectName:
+            document.getElementById("block-project-name").value ||
+            "Block Laying Project",
+          location: location,
+          area: area,
+          blockSize: blockSize,
+          materials: {
+            blocks: { quantity: totalBlocks, unit: "pieces", cost: blockCost },
+            cement: {
+              quantity: Math.ceil(cementBags * 10) / 10,
+              unit: "bags (50kg)",
+              cost: cementCost,
+            },
+            sand: { quantity: sandM3.toFixed(3), unit: "m³", cost: sandCost },
+            water: {
+              quantity: Math.ceil(waterL),
+              unit: "liters",
+              cost: waterCost,
+            },
+          },
+          labor: laborCost,
+          total: totalCost,
+        };
+
+        displayResults("block", currentResults.blockLaying);
+      }
+
+      // Calculate Painting using new formulas
+      function calculatePainting() {
+        const area = parseFloat(document.getElementById("paint-area").value);
+        const paintType = document.getElementById("paint-type").value;
+        const coats = parseFloat(document.getElementById("paint-coats").value);
+        const location = document.getElementById("paint-location").value;
+
+        if (!area) {
+          showAlert("Please enter the surface area to paint");
+          return;
+        }
+
+        const locationFactor = getLocationFactor(location);
+
+        // Official coverage rates per m²
+        const coverageRates = {
+          primer: { rate: 0.135 }, // average of 0.12-0.15L
+          emulsion: { rate: 0.28 }, // average of 0.26-0.30L total (both coats)
+          oil: { rate: 0.32 }, // average of 0.30-0.34L total
+        };
+
+        let primerL = area * coverageRates.primer.rate;
+        let paintL = 0;
+
+        if (paintType === "emulsion") {
+          paintL = area * coverageRates.emulsion.rate * (coats / 2); // Adjust for coat count
+        } else if (paintType === "oil") {
+          paintL = area * coverageRates.oil.rate * (coats / 2);
+        } else if (paintType === "primer") {
+          paintL = area * 0.15 * coats; // Just topcoat after primer
+        }
+
+        // Include 5% wastage
+        primerL *= 1.05;
+        paintL *= 1.05;
+
+        // Prices
+        const paintPrice =
+          parseFloat(document.getElementById("paint-price").value) *
+          locationFactor;
+        const primerPrice =
+          parseFloat(document.getElementById("paint-primer-price").value) *
+          locationFactor;
+        const toolsPrice =
+          parseFloat(document.getElementById("paint-brush-price").value) *
+          locationFactor;
+        const laborPrice =
+          parseFloat(document.getElementById("paint-labor-price").value) *
+          locationFactor;
+
+        // Cost calculations
+        const primerCost = primerL * primerPrice;
+        const paintCost = paintL * paintPrice;
+        const laborCost = area * laborPrice;
+        const materialCost = primerCost + paintCost + toolsPrice;
+        const totalCost = materialCost + laborCost;
+
+        currentResults.painting = {
+          projectName:
+            document.getElementById("paint-project-name").value ||
+            "Painting Project",
+          location: location,
+          area: area,
+          paintType: paintType,
+          materials: {
+            primer: {
+              quantity: Math.ceil(primerL * 10) / 10,
+              unit: "liters",
+              cost: primerCost,
+            },
+            paint: {
+              quantity: Math.ceil(paintL * 10) / 10,
+              unit: "liters",
+              cost: paintCost,
+            },
+            tools: { quantity: 1, unit: "set", cost: toolsPrice },
+          },
+          labor: laborCost,
+          total: totalCost,
+        };
+
+        displayResults("paint", currentResults.painting);
+      }
+
+      // Calculate Excavation using new formulas
+      function calculateExcavation() {
+        const volume = parseFloat(
+          document.getElementById("excavation-volume").value
+        );
+        const method = document.getElementById("excavation-method").value;
+        const soil = document.getElementById("excavation-soil").value;
+        const location = document.getElementById("excavation-location").value;
+
+        if (!volume) {
+          showAlert("Please enter the excavation volume");
+          return;
+        }
+
+        const locationFactor = getLocationFactor(location);
+
+        // Soil difficulty factors
+        const soilFactors = {
+          soft: 1.0,
+          medium: 1.3,
+          hard: 1.6,
+          rocky: 2.0,
+        };
+
+        const soilFactor = soilFactors[soil] || 1.0;
+
+        // Official rates
+        const manualRate = 0.6; // person-days per m³ (average of 0.5-0.7)
+        const machineRate = 0.05; // hours per m³ (average of 0.04-0.06)
+
+        // Prices
+        const manualPrice =
+          parseFloat(document.getElementById("excavation-manual-price").value) *
+          locationFactor;
+        const machineHourlyPrice =
+          parseFloat(
+            document.getElementById("excavation-machine-price").value
+          ) * locationFactor;
+        const transportPrice =
+          parseFloat(
+            document.getElementById("excavation-transport-price").value
+          ) * locationFactor;
+        const toolsPrice =
+          parseFloat(document.getElementById("excavation-tools-price").value) *
+          locationFactor;
+
+        let excavationCost = 0;
+        let methodUsed = "";
+
+        if (method === "manual") {
+          const personDays = volume * manualRate * soilFactor;
+          excavationCost = personDays * manualPrice;
+          methodUsed = `Manual (${personDays.toFixed(1)} person-days)`;
+        } else if (method === "machine") {
+          const machineHours = volume * machineRate * soilFactor;
+          excavationCost = machineHours * machineHourlyPrice;
+          methodUsed = `Machine (${machineHours.toFixed(1)} hours)`;
+        } else {
+          // mixed
+          const manualVolume = volume * 0.3; // 30% manual
+          const machineVolume = volume * 0.7; // 70% machine
+          const personDays = manualVolume * manualRate * soilFactor;
+          const machineHours = machineVolume * machineRate * soilFactor;
+          excavationCost =
+            personDays * manualPrice + machineHours * machineHourlyPrice;
+          methodUsed = `Mixed (${personDays.toFixed(
+            1
+          )} person-days + ${machineHours.toFixed(1)} machine hours)`;
+        }
+
+        const transportCost = volume * transportPrice;
+        const toolsCost = method === "manual" ? toolsPrice : 0;
+        const totalCost = excavationCost + transportCost + toolsCost;
+
+        currentResults.excavation = {
+          projectName:
+            document.getElementById("excavation-project-name").value ||
+            "Excavation Project",
+          location: location,
+          volume: volume,
+          method: methodUsed,
+          soilType: soil,
+          materials: {
+            excavation: { quantity: volume, unit: "m³", cost: excavationCost },
+            transport: { quantity: volume, unit: "m³", cost: transportCost },
+            tools: {
+              quantity: method === "manual" ? 1 : 0,
+              unit: "set",
+              cost: toolsCost,
+            },
+          },
+          labor: 0, // Included in excavation cost
+          total: totalCost,
+        };
+
+        displayResults("excavation", currentResults.excavation);
+      }
+
+      // Display results
+      function displayResults(type, data) {
+        const resultsDiv = document.getElementById(`${type}-results`);
+        const contentDiv = document.getElementById(`${type}-results-content`);
+
+        let materialsHtml = "";
+        for (const [key, value] of Object.entries(data.materials)) {
+          if (value.quantity > 0) {
+            materialsHtml += `
+                        <div class="result-item">
+                            <span>${
+                              key.charAt(0).toUpperCase() + key.slice(1)
+                            }: ${value.quantity} ${value.unit}</span>
+                            <span class="currency">${formatCurrency(
+                              value.cost
+                            )}</span>
+                        </div>
+                    `;
+          }
+        }
+
+        contentDiv.innerHTML = `
+                <div class="results-grid">
+                    <div class="result-card">
+                        <h3>Project Summary</h3>
+                        <div class="result-item">
+                            <span>Project Name</span>
+                            <span>${data.projectName}</span>
+                        </div>
+                        <div class="result-item">
+                            <span>Location</span>
+                            <span>${
+                              data.location.charAt(0).toUpperCase() +
+                              data.location.slice(1)
+                            }</span>
+                        </div>
+                        ${
+                          data.area
+                            ? `<div class="result-item"><span>Area</span><span>${data.area} m²</span></div>`
+                            : ""
+                        }
+                        ${
+                          data.volume
+                            ? `<div class="result-item"><span>Volume</span><span>${data.volume} m³</span></div>`
+                            : ""
+                        }
+                        ${
+                          data.grade
+                            ? `<div class="result-item"><span>Grade</span><span>${data.grade}</span></div>`
+                            : ""
+                        }
+                        ${
+                          data.method
+                            ? `<div class="result-item"><span>Method</span><span>${data.method}</span></div>`
+                            : ""
+                        }
+                    </div>
+                    
+                    <div class="result-card">
+                        <h3>Material Requirements</h3>
+                        ${materialsHtml}
+                    </div>
+                    
+                    <div class="result-card">
+                        <h3>Cost Breakdown</h3>
+                        <div class="result-item">
+                            <span>Materials Cost</span>
+                            <span class="currency">${formatCurrency(
+                              Object.values(data.materials).reduce(
+                                (sum, item) => sum + item.cost,
+                                0
+                              )
+                            )}</span>
+                        </div>
+                        <div class="result-item">
+                            <span>Labor Cost</span>
+                            <span class="currency">${formatCurrency(
+                              data.labor
+                            )}</span>
+                        </div>
+                        <div class="result-item">
+                            <span>Total Cost</span>
+                            <span class="currency">${formatCurrency(
+                              data.total
+                            )}</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="alert alert-info" style="margin-top: 20px;">
+                    <strong>Note:</strong> All calculations include 5% wastage factor and are based on official Cameroon building standards (4,500 construction norms). Standard block sizes: 150mm and 225mm thickness.
+                </div>
+            `;
+
+        resultsDiv.classList.remove("hidden");
+        resultsDiv.scrollIntoView({ behavior: "smooth" });
+      }
+
+      // Generate PDF report
+      function generatePDF(type) {
+        const data =
+          currentResults[type] || currentResults[type.replace("-", "")];
+        if (!data) {
+          showAlert("No calculation results found. Please calculate first.");
+          return;
+        }
+
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+
+        // Header
+        doc.setFontSize(20);
+        doc.text("Cameroon Construction Cost Calculator", 20, 20);
+        doc.setFontSize(16);
+        doc.text(data.projectName, 20, 35);
+
+        // Project details
+        doc.setFontSize(12);
+        let yPos = 55;
+        doc.text(
+          `Location: ${
+            data.location.charAt(0).toUpperCase() + data.location.slice(1)
+          }`,
+          20,
+          yPos
+        );
+        yPos += 8;
+
+        if (data.area) {
+          doc.text(`Area: ${data.area} m²`, 20, yPos);
+          yPos += 8;
+        }
+        if (data.volume) {
+          doc.text(`Volume: ${data.volume} m³`, 20, yPos);
+          yPos += 8;
+        }
+        if (data.grade) {
+          doc.text(`Grade: ${data.grade}`, 20, yPos);
+          yPos += 8;
+        }
+
+        // Materials
+        yPos += 10;
+        doc.setFontSize(14);
+        doc.text("Material Requirements:", 20, yPos);
+        yPos += 8;
+
+        doc.setFontSize(10);
+        for (const [key, value] of Object.entries(data.materials)) {
+          if (value.quantity > 0) {
+            doc.text(
+              `${key.charAt(0).toUpperCase() + key.slice(1)}: ${
+                value.quantity
+              } ${value.unit} - ${formatCurrency(value.cost)}`,
+              25,
+              yPos
+            );
+            yPos += 6;
+          }
+        }
+
+        // Cost summary
+        yPos += 10;
+        doc.setFontSize(14);
+        doc.text("Cost Summary:", 20, yPos);
+        yPos += 8;
+
+        doc.setFontSize(10);
+        const materialsCost = Object.values(data.materials).reduce(
+          (sum, item) => sum + item.cost,
+          0
+        );
+        doc.text(`Materials Cost: ${formatCurrency(materialsCost)}`, 25, yPos);
+        yPos += 6;
+        doc.text(`Labor Cost: ${formatCurrency(data.labor)}`, 25, yPos);
+        yPos += 6;
+        doc.setFontSize(12);
+        doc.text(`Total Cost: ${formatCurrency(data.total)}`, 25, yPos);
+
+        // Note about standards
+        yPos += 20;
+        doc.setFontSize(8);
+        doc.text(
+          "Note: Calculations based on official Cameroon building standards (4,500 construction norms)",
+          20,
+          yPos
+        );
+        doc.text(
+          "Standard block sizes: 150mm and 225mm thickness. Includes 5% wastage factor.",
+          20,
+          yPos + 6
+        );
+
+        // Footer
+        doc.text(`Generated on ${new Date().toLocaleDateString()}`, 20, 280);
+        doc.text(
+          "Cameroon Construction Cost Calculator - Professional Edition",
+          20,
+          285
+        );
+
+        // Download
+        doc.save(`${data.projectName.replace(/\s+/g, "_")}_estimate.pdf`);
+      }
+
+      // Calculate Decking using new formulas
+      function calculateDecking() {
+        const area = parseFloat(document.getElementById("decking-area").value);
+        const deckingType = document.getElementById("decking-type").value;
+        const wastage = parseFloat(
+          document.getElementById("decking-wastage").value
+        );
+        const location = document.getElementById("decking-location").value;
+
+        if (!area) {
+          showAlert("Please enter the floor area");
+          return;
+        }
+
+        const locationFactor = getLocationFactor(location);
+
+        // Official formulas per m²
+        const deckingSpecs = {
+          timber: { boards: 1.1, joists: 2.75, fixings: 27.5, membrane: 1.05 }, // m², m, pieces, m²
+          composite: {
+            boards: 1.05,
+            joists: 2.2,
+            fixings: 22.5,
+            membrane: 1.05,
+          },
+        };
+
+        const specs = deckingSpecs[deckingType];
+
+        // Material calculations with wastage
+        const finalBoards = area * specs.boards * (1 + wastage / 100);
+        const finalJoists = area * specs.joists * (1 + wastage / 100);
+        const finalFixings = Math.ceil(
+          area * specs.fixings * (1 + wastage / 100)
+        );
+        const finalMembrane = area * specs.membrane * (1 + wastage / 100);
+
+        // Prices
+        const boardPrice =
+          parseFloat(document.getElementById("decking-board-price").value) *
+          locationFactor;
+        const joistPrice =
+          parseFloat(document.getElementById("decking-joist-price").value) *
+          locationFactor;
+        const fixingsPrice =
+          parseFloat(document.getElementById("decking-fixings-price").value) *
+          locationFactor;
+        const membranePrice =
+          parseFloat(document.getElementById("decking-membrane-price").value) *
+          locationFactor;
+        const laborPrice =
+          parseFloat(document.getElementById("decking-labor-price").value) *
+          locationFactor;
+
+        // Cost calculations
+        const boardCost = finalBoards * boardPrice;
+        const joistCost = finalJoists * joistPrice;
+        const fixingsCost = finalFixings * fixingsPrice;
+        const membraneCost = finalMembrane * membranePrice;
+        const laborCost = area * laborPrice;
+        const materialCost = boardCost + joistCost + fixingsCost + membraneCost;
+        const totalCost = materialCost + laborCost;
+
+        currentResults.decking = {
+          projectName:
+            document.getElementById("decking-project-name").value ||
+            "Decking Project",
+          location: location,
+          area: area,
+          deckingType: deckingType,
+          materials: {
+            boards: {
+              quantity: finalBoards.toFixed(2),
+              unit: "m²",
+              cost: boardCost,
+            },
+            joists: {
+              quantity: Math.ceil(finalJoists),
+              unit: "meters",
+              cost: joistCost,
+            },
+            fixings: {
+              quantity: finalFixings,
+              unit: "pieces",
+              cost: fixingsCost,
+            },
+            membrane: {
+              quantity: finalMembrane.toFixed(2),
+              unit: "m²",
+              cost: membraneCost,
+            },
+          },
+          labor: laborCost,
+          total: totalCost,
+        };
+
+        displayResults("decking", currentResults.decking);
+      }
+
+      // Calculate Steel Rods using new formulas
+      function calculateRods() {
+        const volume = parseFloat(
+          document.getElementById("rods-concrete-volume").value
+        );
+        const usage = document.getElementById("rods-usage").value;
+        const intensity = document.getElementById("rods-steel-ratio").value;
+        const wastage = parseFloat(
+          document.getElementById("rods-wastage").value
+        );
+        const location = document.getElementById("rods-location").value;
+
+        if (!volume) {
+          showAlert("Please enter the concrete volume");
+          return;
+        }
+
+        const locationFactor = getLocationFactor(location);
+
+        // Official steel requirements per m³ concrete
+        const steelRequirements = {
+          slabs: { low: 80, medium: 100, high: 120 },
+          beams: { low: 120, medium: 140, high: 160 },
+          columns: { low: 160, medium: 205, high: 250 },
+          footings: { low: 60, medium: 80, high: 100 },
+        };
+
+        const steelKgPerM3 = steelRequirements[usage][intensity];
+        const totalSteelKg = volume * steelKgPerM3 * (1 + wastage / 100);
+
+        // Binding wire: 1.5-2kg per 100kg steel (use 1.75 average)
+        const bindingWireKg = (totalSteelKg / 100) * 1.75;
+
+        // Prices
+        const steelPrice =
+          parseFloat(document.getElementById("rods-price").value) *
+          locationFactor;
+        const wirePrice =
+          parseFloat(document.getElementById("rods-wire-price").value) *
+          locationFactor;
+        const laborPrice =
+          parseFloat(document.getElementById("rods-labor-price").value) *
+          locationFactor;
+
+        // Cost calculations
+        const steelCost = totalSteelKg * steelPrice;
+        const wireCost = bindingWireKg * wirePrice;
+        const laborCost = totalSteelKg * laborPrice;
+        const materialCost = steelCost + wireCost;
+        const totalCost = materialCost + laborCost;
+
+        currentResults.rods = {
+          projectName:
+            document.getElementById("rods-project-name").value ||
+            "Steel Rods Project",
+          location: location,
+          volume: volume,
+          usage: usage,
+          intensity: intensity,
+          materials: {
+            steel: {
+              quantity: Math.ceil(totalSteelKg),
+              unit: "kg",
+              cost: steelCost,
+            },
+            wire: {
+              quantity: Math.ceil(bindingWireKg * 10) / 10,
+              unit: "kg",
+              cost: wireCost,
+            },
+          },
+          labor: laborCost,
+          total: totalCost,
+        };
+
+        displayResults("rods", currentResults.rods);
+      }
+
+      // Calculate Tiles using new formulas
+      function calculateTiles() {
+        const area = parseFloat(document.getElementById("tiles-area").value);
+        const tileSize = document.getElementById("tiles-size").value;
+        const wastage = parseFloat(
+          document.getElementById("tiles-wastage").value
+        );
+        const location = document.getElementById("tiles-location").value;
+
+        if (!area) {
+          showAlert("Please enter the area to tile");
+          return;
+        }
+
+        const locationFactor = getLocationFactor(location);
+
+        // Official formulas per m²
+        const tileSpecs = {
+          "300x300": { pieces: 11.1, adhesive: 4, grout: 0.75 }, // pieces, kg, kg
+          "600x600": { pieces: 2.8, adhesive: 5, grout: 0.4 },
+          stone: { pieces: 1, adhesive: 7, grout: 1.25 }, // As per size + 5% extra
+        };
+
+        const specs = tileSpecs[tileSize];
+
+        // Material calculations with wastage (5% already included in official formulas)
+        const totalTiles = Math.ceil(area * specs.pieces * (1 + wastage / 100));
+        const totalAdhesive = area * specs.adhesive * (1 + wastage / 100);
+        const totalGrout = area * specs.grout * (1 + wastage / 100);
+
+        // Prices
+        const tilesPrice =
+          parseFloat(document.getElementById("tiles-price").value) *
+          locationFactor;
+        const adhesivePrice =
+          parseFloat(document.getElementById("tiles-adhesive-price").value) *
+          locationFactor;
+        const groutPrice =
+          parseFloat(document.getElementById("tiles-grout-price").value) *
+          locationFactor;
+        const laborPrice =
+          parseFloat(document.getElementById("tiles-labor-price").value) *
+          locationFactor;
+
+        // Cost calculations
+        const tilesCost = area * tilesPrice * (1 + wastage / 100); // Price per m²
+        const adhesiveCost = totalAdhesive * adhesivePrice;
+        const groutCost = totalGrout * groutPrice;
+        const laborCost = area * laborPrice;
+        const materialCost = tilesCost + adhesiveCost + groutCost;
+        const totalCost = materialCost + laborCost;
+
+        currentResults.tiles = {
+          projectName:
+            document.getElementById("tiles-project-name").value ||
+            "Tiles Project",
+          location: location,
+          area: area,
+          tileSize: tileSize,
+          materials: {
+            tiles: {
+              quantity: area * (1 + wastage / 100),
+              unit: "m²",
+              cost: tilesCost,
+            },
+            adhesive: {
+              quantity: Math.ceil(totalAdhesive),
+              unit: "kg",
+              cost: adhesiveCost,
+            },
+            grout: {
+              quantity: Math.ceil(totalGrout * 10) / 10,
+              unit: "kg",
+              cost: groutCost,
+            },
+          },
+          labor: laborCost,
+          total: totalCost,
+        };
+
+        displayResults("tiles", currentResults.tiles);
+      }
+
+      // Calculate Roofing using new formulas
+      function calculateRoofing() {
+        const area = parseFloat(document.getElementById("roofing-area").value);
+        const roofingType = document.getElementById("roofing-type").value;
+        const wastage = parseFloat(
+          document.getElementById("roofing-wastage").value
+        );
+        const location = document.getElementById("roofing-location").value;
+
+        if (!area) {
+          showAlert("Please enter the roof area");
+          return;
+        }
+
+        const locationFactor = getLocationFactor(location);
+
+        // Official formulas per m²
+        const roofingSpecs = {
+          "corrugated-iron": { coverage: 1.05, fixings: 10, ridgePerSqrt: 2 }, // m², pieces, m per √area
+          aluminum: { coverage: 1.05, fixings: 12, ridgePerSqrt: 2 },
+          "clay-tiles": { coverage: 12.5, fixings: 25, ridgePerSqrt: 1.2 }, // pieces, pieces, m per √area
+        };
+
+        const specs = roofingSpecs[roofingType];
+
+        // Material calculations with wastage
+        const materialNeeded = area * specs.coverage * (1 + wastage / 100);
+        const totalFixings = Math.ceil(
+          area * specs.fixings * (1 + wastage / 100)
+        );
+        const ridgeLength = Math.sqrt(area) * specs.ridgePerSqrt; // Approximate ridge length
+
+        // Prices
+        const materialPrice =
+          parseFloat(document.getElementById("roofing-sheets-price").value) *
+          locationFactor;
+        const fixingsPrice =
+          parseFloat(document.getElementById("roofing-fixings-price").value) *
+          locationFactor;
+        const ridgePrice =
+          parseFloat(document.getElementById("roofing-ridge-price").value) *
+          locationFactor;
+        const laborPrice =
+          parseFloat(document.getElementById("roofing-labor-price").value) *
+          locationFactor;
+
+        // Cost calculations
+        const materialCost = materialNeeded * materialPrice;
+        const fixingsCost = totalFixings * fixingsPrice;
+        const ridgeCost = ridgeLength * ridgePrice;
+        const laborCost = area * laborPrice;
+        const totalMaterialCost = materialCost + fixingsCost + ridgeCost;
+        const totalCost = totalMaterialCost + laborCost;
+
+        const unit = roofingType === "clay-tiles" ? "pieces" : "m²";
+
+        currentResults.roofing = {
+          projectName:
+            document.getElementById("roofing-project-name").value ||
+            "Roofing Project",
+          location: location,
+          area: area,
+          roofingType: roofingType,
+          materials: {
+            material: {
+              quantity: materialNeeded.toFixed(1),
+              unit: unit,
+              cost: materialCost,
+            },
+            fixings: {
+              quantity: totalFixings,
+              unit: "pieces",
+              cost: fixingsCost,
+            },
+            ridge: {
+              quantity: ridgeLength.toFixed(1),
+              unit: "meters",
+              cost: ridgeCost,
+            },
+          },
+          labor: laborCost,
+          total: totalCost,
+        };
+
+        displayResults("roofing", currentResults.roofing);
+      }
+
+      // Calculate Plywood using new formulas
+      function calculatePlywood() {
+        const area = parseFloat(document.getElementById("plywood-area").value);
+        const thickness = document.getElementById("plywood-thickness").value;
+        const wastage = parseFloat(
+          document.getElementById("plywood-wastage").value
+        );
+        const location = document.getElementById("plywood-location").value;
+
+        if (!area) {
+          showAlert("Please enter the ceiling area");
+          return;
+        }
+
+        const locationFactor = getLocationFactor(location);
+
+        // Official formulas per m²
+        const plywoodSpecs = {
+          "12mm": { coverage: 1.05, battens: 3.5, screws: 18, nails: 27.5 }, // m², m, pieces, pieces
+          "18mm": { coverage: 1.02, battens: 2.75, screws: 14, nails: 0 },
+        };
+
+        const specs = plywoodSpecs[thickness];
+
+        // Material calculations with wastage
+        const totalPlywood = area * specs.coverage * (1 + wastage / 100);
+        const totalBattens = area * specs.battens * (1 + wastage / 100);
+        const totalScrews = Math.ceil(
+          area * specs.screws * (1 + wastage / 100)
+        );
+        const totalNails = Math.ceil(area * specs.nails * (1 + wastage / 100));
+
+        // Prices
+        const plywoodPrice =
+          parseFloat(document.getElementById("plywood-sheet-price").value) *
+          locationFactor;
+        const battensPrice =
+          parseFloat(document.getElementById("plywood-timber-price").value) *
+          locationFactor;
+        const screwsPrice =
+          parseFloat(document.getElementById("plywood-screws-price").value) *
+          locationFactor;
+        const nailsPrice =
+          parseFloat(document.getElementById("plywood-nails-price").value) *
+          locationFactor;
+        const laborPrice =
+          parseFloat(document.getElementById("plywood-labor-price").value) *
+          locationFactor;
+
+        // Cost calculations
+        const plywoodCost = totalPlywood * plywoodPrice;
+        const battensCost = totalBattens * battensPrice;
+        const screwsCost = totalScrews * screwsPrice;
+        const nailsCost = totalNails * nailsPrice;
+        const laborCost = area * laborPrice;
+        const materialCost = plywoodCost + battensCost + screwsCost + nailsCost;
+        const totalCost = materialCost + laborCost;
+
+        currentResults.plywood = {
+          projectName:
+            document.getElementById("plywood-project-name").value ||
+            "Plywood Ceiling Project",
+          location: location,
+          area: area,
+          thickness: thickness,
+          materials: {
+            plywood: {
+              quantity: totalPlywood.toFixed(2),
+              unit: "m²",
+              cost: plywoodCost,
+            },
+            battens: {
+              quantity: Math.ceil(totalBattens),
+              unit: "meters",
+              cost: battensCost,
+            },
+            screws: { quantity: totalScrews, unit: "pieces", cost: screwsCost },
+            nails: { quantity: totalNails, unit: "pieces", cost: nailsCost },
+          },
+          labor: laborCost,
+          total: totalCost,
+        };
+
+        displayResults("plywood", currentResults.plywood);
+      }
+
+      // Calculate Electrical using new formulas
+      function calculateElectrical() {
+        const area = parseFloat(
+          document.getElementById("electrical-area").value
+        );
+        const points = parseFloat(
+          document.getElementById("electrical-points").value
+        );
+        const location = document.getElementById("electrical-location").value;
+
+        if (!area || !points) {
+          showAlert("Please enter the floor area and number of power points");
+          return;
+        }
+
+        const locationFactor = getLocationFactor(location);
+
+        // Official formulas per m²
+        const cableMeters = area * 4; // 3-5m cable per m² (use 4m average)
+        const conduitMeters = area * 2.5; // 2-3m conduit per m² (use 2.5m average)
+        const junctionBoxes = Math.ceil(area * 0.75); // 0.5-1 junction box per m² (use 0.75 average)
+
+        // Include 5% wastage
+        const finalCable = cableMeters * 1.05;
+        const finalConduit = conduitMeters * 1.05;
+        const finalJunctions = Math.ceil(junctionBoxes * 1.05);
+
+        // Prices
+        const cablePrice =
+          parseFloat(document.getElementById("electrical-cable-price").value) *
+          locationFactor;
+        const conduitPrice =
+          parseFloat(
+            document.getElementById("electrical-conduit-price").value
+          ) * locationFactor;
+        const socketPrice =
+          parseFloat(document.getElementById("electrical-socket-price").value) *
+          locationFactor;
+        const junctionPrice =
+          parseFloat(
+            document.getElementById("electrical-junction-price").value
+          ) * locationFactor;
+        const laborPrice =
+          parseFloat(document.getElementById("electrical-labor-price").value) *
+          locationFactor;
+
+        // Cost calculations
+        const cableCost = finalCable * cablePrice;
+        const conduitCost = finalConduit * conduitPrice;
+        const socketsCost = points * socketPrice;
+        const junctionCost = finalJunctions * junctionPrice;
+        const laborCost = points * laborPrice;
+        const materialCost =
+          cableCost + conduitCost + socketsCost + junctionCost;
+        const totalCost = materialCost + laborCost;
+
+        currentResults.electrical = {
+          projectName:
+            document.getElementById("electrical-project-name").value ||
+            "Electrical Installation Project",
+          location: location,
+          area: area,
+          points: points,
+          materials: {
+            cable: {
+              quantity: Math.ceil(finalCable),
+              unit: "meters",
+              cost: cableCost,
+            },
+            conduit: {
+              quantity: Math.ceil(finalConduit),
+              unit: "meters",
+              cost: conduitCost,
+            },
+            sockets: { quantity: points, unit: "units", cost: socketsCost },
+            junctions: {
+              quantity: finalJunctions,
+              unit: "units",
+              cost: junctionCost,
+            },
+          },
+          labor: laborCost,
+          total: totalCost,
+        };
+
+        displayResults("electrical", currentResults.electrical);
+      }
+
+      // Calculate Plumbing using new formulas
+      function calculatePlumbing() {
+        const bathrooms = parseFloat(
+          document.getElementById("plumbing-bathrooms").value
+        );
+        const fixtures = parseFloat(
+          document.getElementById("plumbing-fixtures").value
+        );
+        const extraPipes =
+          parseFloat(document.getElementById("plumbing-pipe-length").value) ||
+          0;
+        const location = document.getElementById("plumbing-location").value;
+
+        if (!bathrooms || !fixtures) {
+          showAlert("Please enter the number of bathrooms and fixtures");
+          return;
+        }
+
+        const locationFactor = getLocationFactor(location);
+
+        // Official formulas (includes 5% wastage)
+        const supplyPipes = bathrooms * 21; // 16-26m per bathroom (use 21m average)
+        const drainagePipes = bathrooms * 10.5; // 8.4-12.6m per bathroom (use 10.5m average)
+        const totalPipes = supplyPipes + drainagePipes + extraPipes;
+
+        // Fittings calculation: 0.32-0.53 per meter (use 0.425 average)
+        const fittingsCount = Math.ceil(totalPipes * 0.425);
+
+        // Prices
+        const pipesPrice =
+          parseFloat(document.getElementById("plumbing-pipes-price").value) *
+          locationFactor;
+        const fittingsPrice =
+          parseFloat(document.getElementById("plumbing-fittings-price").value) *
+          locationFactor;
+        const fixturesPrice =
+          parseFloat(document.getElementById("plumbing-fixtures-price").value) *
+          locationFactor;
+        const laborPrice =
+          parseFloat(document.getElementById("plumbing-labor-price").value) *
+          locationFactor;
+
+        // Cost calculations
+        const pipesCost = totalPipes * pipesPrice;
+        const fittingsCost = fittingsCount * fittingsPrice;
+        const fixturesCost = fixtures * fixturesPrice;
+        const laborCost = fixtures * laborPrice;
+        const materialCost = pipesCost + fittingsCost + fixturesCost;
+        const totalCost = materialCost + laborCost;
+
+        currentResults.plumbing = {
+          projectName:
+            document.getElementById("plumbing-project-name").value ||
+            "Plumbing Project",
+          location: location,
+          bathrooms: bathrooms,
+          fixtures: fixtures,
+          materials: {
+            pipes: {
+              quantity: Math.ceil(totalPipes),
+              unit: "meters",
+              cost: pipesCost,
+            },
+            fittings: {
+              quantity: fittingsCount,
+              unit: "units",
+              cost: fittingsCost,
+            },
+            fixtures: { quantity: fixtures, unit: "units", cost: fixturesCost },
+          },
+          labor: laborCost,
+          total: totalCost,
+        };
+
+        displayResults("plumbing", currentResults.plumbing);
+      }
+
+      // Show alert function
+      function showAlert(message) {
+        const modal = document.createElement("div");
+        modal.className =
+          "fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50";
+        modal.innerHTML = `
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg max-w-sm w-full mx-4">
+                    <p class="text-gray-700 dark:text-gray-300 mb-4">${message}</p>
+                    <div class="flex justify-end">
+                        <button class="px-4 py-2 bg-blue-500 text-white hover:bg-blue-600 rounded" onclick="this.closest('.fixed').remove()">OK</button>
+                    </div>
+                </div>
+            `;
+        document.body.appendChild(modal);
+      }
+    </script>
+  </body>
+</html>
